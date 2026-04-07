@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <title>Gemini Proxy App</title>
+</head>
+<body>
+    <h1>Gemini API Proxy</h1>
+    <input type="text" id="userInput" placeholder="質問を入力...">
+    <button onclick="askGemini()">送信</button>
+    <p id="response"></p>
+
+    <script>
+        async function askGemini() {
+            const input = document.getElementById('userInput').value;
+            const responseElement = document.getElementById('response');
+            responseElement.innerText = "考え中...";
+
+            // 直接Googleに送らず、自分のサーバーのAPIを叩く
+            const res = await fetch('/api/chat', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ prompt: input })
+            });
+            const data = await res.json();
+            responseElement.innerText = data.answer || "エラーが発生しました";
+        }
+    </script>
+</body>
+</html>
