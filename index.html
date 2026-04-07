@@ -2,28 +2,46 @@
 <html lang="ja">
 <head>
     <meta charset="UTF-8">
-    <title>Gemini Proxy App</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>API Key Provider</title>
+    <style>
+        body { font-family: sans-serif; padding: 20px; max-width: 600px; }
+        input { padding: 10px; width: 80%; margin-bottom: 10px; }
+        button { padding: 10px 20px; cursor: pointer; }
+        #response { margin-top: 20px; padding: 15px; background: #f0f0f0; border-radius: 5px; word-break: break-all;}
+    </style>
 </head>
 <body>
-    <h1>Gemini API Proxy</h1>
-    <input type="text" id="userInput" placeholder="質問を入力...">
-    <button onclick="askGemini()">送信</button>
-    <p id="response"></p>
+    <h1>API Key Provider</h1>
+    <p>このサーバーはAndroidアプリに対してAPIキーを提供します。</p>
+    
+    <label for="secretInput">合言葉（ACCESS_SECRET）:</label><br>
+    <input type="password" id="secretInput" placeholder="Vercelに設定したACCESS_SECRETを入力"><br>
+    
+    <button onclick="testConnection()">キー取得テスト</button>
+    <div id="response">ここに結果が表示されます</div>
 
     <script>
-        async function askGemini() {
-            const input = document.getElementById('userInput').value;
+        async function testConnection() {
+            const secret = document.getElementById('secretInput').value;
             const responseElement = document.getElementById('response');
-            responseElement.innerText = "考え中...";
+            responseElement.innerText = "取得中...";
 
-            // 直接Googleに送らず、自分のサーバーのAPIを叩く
-            const res = await fetch('/api/chat', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ prompt: input })
-            });
-            const data = await res.json();
-            responseElement.innerText = data.answer || "エラーが発生しました";
+            try {
+                // 合言葉をURLにくっつけてGETリクエストを送信
+                const res = await fetch(`/api/get-key?secret=${encodeURIComponent(secret)}`);
+                const text = await res.text();
+
+                if (res.ok) {
+                    // セキュリティ上、画面にそのまま全文字を表示するのは避けて伏せ字にする
+                    const masked = text.substring(0, 5) + '...' + text.substring(text.length - 5);
+                    responseElement.innerText = "✅ 取得成功: " + masked;
+                } else {
+                    responseElement.innerText = "❌ エラー (" + res.status + "): " + text;
+                }
+            } catch (error) {
+                responseElement.innerText = "通信エラーが発生しました";
+            }
         }
     </script>
 </body>
